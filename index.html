@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W.C. Finish Picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600&family=DM+Serif+Display&display=swap">
+<style>
+:root{
+  --bg:#f3f2ef; --panel:#fbfaf8; --fg:#1d1c1a; --muted:#6c6862; --line:#dcd8d1;
+  --chip:#ebe8e2; --chip-on:#141414; --chip-on-fg:#f6f3ec; --accent:#b08a3e;
+  --display:"DM Serif Display",Georgia,serif; --body:"Hanken Grotesk",system-ui,-apple-system,sans-serif; --ar:"Noto Kufi Arabic","Geeza Pro",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151513; --panel:#1d1c1a; --fg:#ece9e3; --muted:#a29d94; --line:#34322e;
+  --chip:#2a2926; --chip-on:#ece9e3; --chip-on-fg:#151513; --accent:#d1aa5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151513; --panel:#1d1c1a; --fg:#ece9e3; --muted:#a29d94; --line:#34322e;
+  --chip:#2a2926; --chip-on:#ece9e3; --chip-on-fg:#151513; --accent:#d1aa5c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 130px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);margin:0}
+.ar{font-family:var(--ar);direction:rtl}
+header .ar{color:var(--muted)}
+.spec{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0 0;color:var(--muted);font-size:13px}
+.spec b{color:var(--fg);font-weight:600}
+.presets{display:flex;gap:8px;overflow-x:auto;margin:16px 0 14px;padding-bottom:4px}
+.presets button{flex:none;border:1px solid var(--line);background:transparent;color:var(--fg);font:500 14px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.presets button .ar{font-size:12px;color:var(--muted)}
+.presets button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-fg);border-color:var(--chip-on)}
+.presets button[aria-pressed="true"] .ar{color:var(--chip-on-fg);opacity:.75}
+.plabel{font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+@media (max-width:900px){.stage{grid-template-columns:1fr}}
+.views{display:grid;grid-template-columns:4fr 3fr;gap:10px;align-items:start}
+@media (max-width:640px){.views{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative}
+figure img{display:block;width:100%;height:auto}
+figure.door img{aspect-ratio:4/3}
+figure.van img{aspect-ratio:4/5}
+figcaption{position:absolute;left:8px;bottom:8px;padding:2px 8px;font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.55);color:#fff;border-radius:3px}
+.pending{display:grid;place-items:center;aspect-ratio:4/3;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+figure.van .pending{aspect-ratio:4/5}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0}
+.group h3{margin:0 0 7px;font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.group h3 .ar{text-transform:none;letter-spacing:0;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid transparent;background:var(--chip);color:var(--fg);font:500 13px var(--body);padding:7px 11px;border-radius:4px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left}
+.chips button .ar{font-size:11.5px;opacity:.75}
+.chips button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-fg)}
+.chips button:disabled{opacity:.4;cursor:not-allowed}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid rgba(128,128,128,.5);vertical-align:-1px;margin-right:6px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.addbtn{border:1px solid var(--fg);background:transparent;color:var(--fg);font:600 13px var(--body);padding:9px 12px;border-radius:4px;cursor:pointer}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.short{margin-top:28px}
+.short h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;cursor:pointer}
+.card .t{padding:8px 10px;font-size:12.5px;line-height:1.4;flex:1}
+.card .t .ar{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.card .row{display:flex;gap:6px;padding:0 10px 10px}
+.card .row button{flex:1;border:1px solid var(--line);background:transparent;color:var(--fg);font:500 12px var(--body);padding:6px;border-radius:4px;cursor:pointer}
+.empty{color:var(--muted);font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar .in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px}
+.bar .cur{flex:1;min-width:200px}
+.bar button{border:0;background:var(--accent);color:#111;font:600 13px var(--body);padding:8px 14px;border-radius:4px;cursor:pointer}
+.bar button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--chip-on);color:var(--chip-on-fg);padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}figure img{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>W.C. Finish Picker</h1>
+    <span class="ar">اختيار تشطيب حمام الديوانية</span>
+  </header>
+  <div class="spec">
+    <span>Room <b>180 × 180 cm</b></span>
+    <span>Tile <b>60×120 grey-white</b>, floor to ceiling</span>
+    <span>Toilet <b>stays where the pipes are</b></span>
+    <span>Fittings <b>silver</b> · pedal bin in every option</span>
+  </div>
+
+  <div class="plabel">Quick picks · <span class="ar">اختيارات جاهزة</span></div>
+  <div class="presets" id="presets"></div>
+
+  <div class="stage">
+    <div>
+      <div class="views">
+        <figure class="door" id="fDoor"><img id="imgDoor" alt="View from the door"><figcaption>From the door · من الباب</figcaption></figure>
+        <figure class="van" id="fVan"><img id="imgVan" alt="View from inside"><figcaption>Inside · من الداخل</figcaption></figure>
+      </div>
+    </div>
+    <aside id="controls"></aside>
+  </div>
+
+  <section class="short">
+    <h2>Shortlist <span class="ar" style="font-size:16px;color:var(--muted)">· القائمة المختارة</span></h2>
+    <div class="note" style="border:0;padding:0">Add the combinations you like, then press <b>Share link</b> — whoever opens it sees the same shortlist. <span class="ar">أضف اللي يعجبك واضغط مشاركة الرابط، اللي يفتحه يشوف نفس القائمة.</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<div class="bar"><div class="in">
+  <div class="cur" id="cur"></div>
+  <button id="add">+ Add to shortlist · أضف</button>
+  <button class="ghost" id="copy">Copy picks · نسخ</button>
+  <button class="ghost" id="share">Share link · مشاركة</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const G = [
+  {k:"back", en:"Toilet wall", ar:"جدار الكرسي", o:[
+    {v:"fulltop", en:"To ceiling + shelf over toilet", ar:"تغليف للسقف + رف فوق الكرسي"},
+    {v:"fullplain", en:"To ceiling, plain", ar:"تغليف للسقف بدون رف"},
+    {v:"half", en:"Half height, ledge at 120 cm", ar:"لنص الجدار، رف على 120 سم"}]},
+  {k:"corner", en:"Corner (old shower spot)", ar:"الزاوية (مكان الشاور)", o:[
+    {v:"empty", en:"Leave empty", ar:"فاضية"},
+    {v:"box", en:"Tall shelf beside toilet", ar:"رف طولي جنب الكرسي"},
+    {v:"wall", en:"Shelf cut into side wall", ar:"رف داخل الجدار الجانبي"}]},
+  {k:"sink", en:"Sink", ar:"المغسلة", o:[
+    {v:"fullcab", en:"Full counter, closed", ar:"كاونتر كامل مسكّر"},
+    {v:"smallcab", en:"Small counter, closed", ar:"كاونتر صغير مسكّر"},
+    {v:"smallopen", en:"Small counter, open", ar:"كاونتر صغير مفتوح"},
+    {v:"wallhung", en:"Wall-hung basin", ar:"مغسلة معلقة"}]},
+  {k:"finish", en:"Cabinet colour", ar:"لون الكبت", o:[
+    {v:"white", en:"White", ar:"أبيض", sw:"#d9d9d6"},
+    {v:"grey", en:"Light grey", ar:"رمادي", sw:"#9c9c99"}]},
+  {k:"light", en:"Lighting", ar:"الإضاءة", o:[
+    {v:"mix", en:"White + warm", ar:"أبيض + أصفر", sw:"linear-gradient(90deg,#f4f7ff 50%,#ffc07a 50%)"},
+    {v:"day", en:"All white", ar:"أبيض كامل", sw:"#f4f7ff"}]}
+];
+const PRESETS = [
+  {en:"Instagram look", ar:"مثل الإنستغرام", c:"fulltop-empty-fullcab-white-mix"},
+  {en:"Storage wall", ar:"تخزين", c:"fullplain-box-smallcab-grey-mix"},
+  {en:"Hotel", ar:"فندقي", c:"fulltop-box-smallcab-white-mix"},
+  {en:"Ledge, minimal", ar:"رف وبسيط", c:"half-empty-wallhung-na-day"},
+  {en:"Open & light", ar:"مفتوح وخفيف", c:"fullplain-wall-smallopen-na-mix"},
+  {en:"Ledge + corner shelf", ar:"رف + زاوية", c:"half-wall-smallcab-grey-day"},
+];
+let S = {back:"fulltop", corner:"empty", sink:"smallcab", finish:"white", light:"mix"};
+let short = [];
+const $ = id => document.getElementById(id);
+const closed = s => s === "fullcab" || s === "smallcab";
+const code = s => [s.back, s.corner, s.sink, closed(s.sink) ? s.finish : "na", s.light].join("-");
+const parse = c => { const [back, corner, sink, f, light] = c.split("-"); return {back, corner, sink, finish: f === "na" ? S.finish : f, light}; };
+const lab = (k, v) => G.find(g => g.k === k).o.find(o => o.v === v);
+function describe(s, lang){
+  const parts = ["back","corner","sink"].map(k => lab(k, s[k])[lang]);
+  if (closed(s.sink)) parts.push(lab("finish", s.finish)[lang]);
+  parts.push(lab("light", s.light)[lang]);
+  return parts.join(lang === "ar" ? "، " : " · ");
+}
+function valid(s){ return !(s.back === "half" && s.corner === "box"); }
+
+function buildControls(){
+  const box = $("controls");
+  G.forEach(g => {
+    const d = document.createElement("div"); d.className = "group";
+    d.innerHTML = `<h3><span>${g.en}</span><span class="ar">${g.ar}</span></h3><div class="chips"></div>`;
+    g.o.forEach(o => {
+      const b = document.createElement("button");
+      b.dataset.k = g.k; b.dataset.v = o.v;
+      b.innerHTML = `<span>${o.sw ? `<i class="sw" style="background:${o.sw}"></i>` : ""}${o.en}</span><span class="ar">${o.ar}</span>`;
+      b.onclick = () => { S[g.k] = o.v; if (!valid(S)) S.corner = "empty"; render(); };
+      d.querySelector(".chips").appendChild(b);
+    });
+    box.appendChild(d);
+  });
+  const n = document.createElement("div"); n.className = "note";
+  n.innerHTML = `Half-height wall can't take the tall shelf beside the toilet. Shelves cut into a wall must be checked on site for pipes and wires. Ceiling height assumed 300 cm.<br><span class="ar">رف طولي جنب الكرسي ما يصير مع التغليف لنص الجدار. الرفوف داخل الجدار لازم نتأكد من التمديدات بالموقع.</span>`;
+  box.appendChild(n);
+  PRESETS.forEach(p => {
+    const b = document.createElement("button"); b.dataset.c = p.c;
+    b.innerHTML = `${p.en}<span class="ar">${p.ar}</span>`;
+    b.onclick = () => { S = parse(p.c); render(); };
+    $("presets").appendChild(b);
+  });
+}
+function setImg(img, fig, src){
+  const old = fig.querySelector(".pending"); if (old) old.remove();
+  img.hidden = false;
+  img.onerror = () => { img.hidden = true; if (!fig.querySelector(".pending")) { const p = document.createElement("div"); p.className = "pending"; p.textContent = "Rendering… check back soon"; fig.insertBefore(p, fig.firstChild); } };
+  img.src = src;
+}
+function render(){
+  document.querySelectorAll(".chips button").forEach(b => {
+    b.setAttribute("aria-pressed", S[b.dataset.k] === b.dataset.v);
+    b.disabled = (b.dataset.k === "finish" && !closed(S.sink)) || (b.dataset.k === "corner" && b.dataset.v === "box" && S.back === "half");
+  });
+  const c = code(S);
+  document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
+  setImg($("imgDoor"), $("fDoor"), `img/${c}_door.jpg`);
+  setImg($("imgVan"), $("fVan"), `img/${c}_vanity.jpg`);
+  $("cur").innerHTML = `<b>${describe(S,"en")}</b><br><span class="ar">${describe(S,"ar")}</span>`;
+  $("add").disabled = short.includes(c);
+  $("add").textContent = short.includes(c) ? "✓ In shortlist · مضاف" : "+ Add to shortlist · أضف";
+  try { history.replaceState(null, "", `#c=${c}` + (short.length ? `&s=${short.join(",")}` : "")); } catch(e) {}
+  renderShort();
+}
+function renderShort(){
+  const g = $("grid"); g.innerHTML = "";
+  if (!short.length){ g.innerHTML = `<div class="empty">Nothing yet. <span class="ar">ما في شي للحين.</span></div>`; return; }
+  short.forEach((c, i) => {
+    const s = parse(c);
+    const d = document.createElement("div"); d.className = "card";
+    d.innerHTML = `<img src="img/${c}_door.jpg" alt="" loading="lazy"><div class="t"><b>${i+1}.</b> ${describe(s,"en")}<span class="ar">${describe(s,"ar")}</span></div><div class="row"><button data-a="open">Open · افتح</button><button data-a="del">Remove · حذف</button></div>`;
+    d.querySelector("img").onclick = d.querySelector('[data-a="open"]').onclick = () => { S = s; render(); scrollTo({top:0, behavior:"smooth"}); };
+    d.querySelector('[data-a="del"]').onclick = () => { short = short.filter(x => x !== c); render(); };
+    g.appendChild(d);
+  });
+}
+function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("on"); setTimeout(() => e.classList.remove("on"), 1600); }
+async function copyText(t){ try { await navigator.clipboard.writeText(t); toast("Copied · تم النسخ"); } catch(e) { prompt("Copy:", t); } }
+$("add").onclick = () => { const c = code(S); if (!short.includes(c)) short.push(c); render(); toast("Added · تمت الإضافة"); };
+$("copy").onclick = () => {
+  const list = (short.length ? short : [code(S)]).map((c, i) => `${i+1}. ${describe(parse(c),"ar")}\n   ${describe(parse(c),"en")}`).join("\n");
+  copyText(`حمام الديوانية – اختياراتي\n${list}\n${location.href}`);
+};
+$("share").onclick = async () => {
+  const url = location.href;
+  if (navigator.share) { try { await navigator.share({title: "W.C. Finish Picker", url}); return; } catch(e) {} }
+  copyText(url);
+};
+function readHash(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("c")) { const s = parse(h.get("c")); if (s.back && s.light) S = s; }
+  if (h.get("s")) short = h.get("s").split(",").filter(Boolean);
+}
+readHash(); buildControls(); render();
+addEventListener("hashchange", () => { readHash(); render(); });
+</script>
+</body>
+</html>
