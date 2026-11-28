@@ -231,9 +231,9 @@ function render(){
   });
   const c = code(S);
   document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
-  setImg($("imgWide"), $("fWide"), `img/${c}_wide.jpg`);
-  setImg($("imgDoor"), $("fDoor"), `img/${c}_door.jpg`);
-  setImg($("imgVan"), $("fVan"), `img/${c}_vanity.jpg`);
+  setImg($("imgWide"), $("fWide"), `img/${c}_wide.jpg?v=3`);
+  setImg($("imgDoor"), $("fDoor"), `img/${c}_door.jpg?v=3`);
+  setImg($("imgVan"), $("fVan"), `img/${c}_vanity.jpg?v=3`);
   $("cur").innerHTML = `<b>${describe(S,"en")}</b><br><span class="ar">${describe(S,"ar")}</span>`;
   $("add").disabled = short.includes(c);
   $("add").textContent = short.includes(c) ? "✓ In shortlist · مضاف" : "+ Add to shortlist · أضف";
@@ -284,7 +284,7 @@ function lbZoomAt(z, cx, cy){ // cx,cy relative to stage centre
   z=Math.min(5,Math.max(1,z)); const k=z/LB.z; LB.x=cx-(cx-LB.x)*k; LB.y=cy-(cy-LB.y)*k; LB.z=z; lbClamp(); }
 function lbShow(view){
   LB.view=view; LB.z=1; LB.x=LB.y=0;
-  const im=$("lbImg"); im.onload=()=>lbApply(false); im.src=`img/${code(S)}_${view}.jpg`; if (im.complete) lbApply(false);
+  const im=$("lbImg"); im.onload=()=>lbApply(false); im.src=`img/${code(S)}_${view}.jpg?v=3`; if (im.complete) lbApply(false);
   $("lbCap").innerHTML=`${VIEWS[view][0]}<span class="ar">· ${VIEWS[view][1]}</span>`;
   $("lbWide").setAttribute("aria-pressed", view==="wide"); $("lbDoor").setAttribute("aria-pressed", view==="door"); $("lbVan").setAttribute("aria-pressed", view==="vanity");
 }
