@@ -164,6 +164,7 @@ const G = [
     {v:"side", en:"Toilet side only, plain", ar:"تغليف جهة الكرسي فقط بدون رف"}]},
   {k:"corner", en:"Corner (old shower spot)", ar:"الزاوية (مكان الشاور)", o:[
     {v:"empty", en:"Leave empty", ar:"فاضية"},
+    {v:"s3l", en:"3 floating shelves, lower two wrap onto vanity wall", ar:"٣ رفوف معلقة، اللي تحت يلفون على جدار المغسلة"},
     {v:"s3", en:"3 floating shelves beside the box", ar:"٣ رفوف معلقة جنب التغليف"},
     {v:"s2", en:"2 floating shelves beside the box", ar:"رفين معلقين جنب التغليف"},
     {v:"lthree", en:"3 corner shelves", ar:"٣ رفوف زاوية"},
@@ -171,6 +172,7 @@ const G = [
     {v:"ltwo", en:"2 corner shelves, low + middle", ar:"رفين زاوية: تحت + بالنص"},
     {v:"lhigh", en:"1 corner shelf, middle", ar:"رف زاوية واحد بالنص"},
     {v:"llow", en:"1 small corner shelf, low", ar:"رف زاوية صغير تحت"},
+    {v:"hs2", en:"2 floating shelves above the half wall", ar:"رفين معلقين فوق نص الجدار"},
     {v:"box", en:"Tall shelf beside toilet", ar:"رف طولي جنب الكرسي"},
     {v:"wall", en:"Shelf cut into side wall", ar:"رف داخل الجدار الجانبي"}]},
   {k:"sink", en:"Sink", ar:"المغسلة", o:[
@@ -189,6 +191,8 @@ const PRESETS = [
   {en:"Instagram look", ar:"مثل الإنستغرام", c:"fulltop-empty-fullcab-white-mix"},
   {en:"Corner shelves", ar:"رفوف الزاوية", c:"fulltop2-lthree-smallcab-white-mix"},
   {en:"Toilet-side box + shelves", ar:"تغليف جانبي + رفوف", c:"sidetop2-s3-fullcab-white-mix"},
+  {en:"Wrap-round shelves", ar:"رفوف تلف الزاوية", c:"sidetop2-s3l-fullcab-white-mix"},
+  {en:"Half wall + 2 shelves", ar:"نص جدار + رفين", c:"half-hs2-fullcab-white-mix"},
   {en:"Storage wall", ar:"تخزين", c:"fullplain-box-smallcab-grey-mix"},
   {en:"Hotel", ar:"فندقي", c:"fulltop-box-smallcab-white-mix"},
   {en:"Ledge, minimal", ar:"رف وبسيط", c:"half-empty-wallhung-na-day"},
@@ -209,13 +213,15 @@ function describe(s, lang){
   return parts.join(lang === "ar" ? "، " : " · ");
 }
 const needsFull = v => v === "box" || v[0] === "l";
-const isSide = b => b.startsWith("side"), SC = ["s2","s3"];
+const isSide = b => b.startsWith("side"), SC = ["s2","s3","s3l"];
 // toilet-side-only box-out always comes with the floating shelves beside it
 function fix(k){
   const sd = isSide(S.back), ss = SC.includes(S.corner);
-  if (k === "corner" && ss && !sd) S.back = "sidetop2";
+  if (k === "corner" && S.corner === "hs2") S.back = "half";
+  else if (k === "corner" && ss && !sd) S.back = "sidetop2";
   else if (sd && !ss) S.corner = "s3";
   else if (!sd && ss) S.corner = "empty";
+  if (S.corner === "hs2" && S.back !== "half") S.corner = "empty";
 }
 function valid(s){ return !(s.back === "half" && needsFull(s.corner)); }
 
