@@ -158,9 +158,14 @@ const G = [
     {v:"fulltop", en:"To ceiling + shelf over toilet", ar:"تغليف للسقف + رف فوق الكرسي"},
     {v:"fulltop2", en:"To ceiling + 2 shelves over toilet", ar:"تغليف للسقف + رفين فوق الكرسي"},
     {v:"fullplain", en:"To ceiling, plain", ar:"تغليف للسقف بدون رف"},
-    {v:"half", en:"Half height, ledge at 120 cm", ar:"لنص الجدار، رف على 120 سم"}]},
+    {v:"half", en:"Half height, ledge at 120 cm", ar:"لنص الجدار، رف على 120 سم"},
+    {v:"sidetop2", en:"Toilet side only + 2 shelves over toilet", ar:"تغليف جهة الكرسي فقط + رفين فوقه"},
+    {v:"sidetop", en:"Toilet side only + shelf over toilet", ar:"تغليف جهة الكرسي فقط + رف فوقه"},
+    {v:"side", en:"Toilet side only, plain", ar:"تغليف جهة الكرسي فقط بدون رف"}]},
   {k:"corner", en:"Corner (old shower spot)", ar:"الزاوية (مكان الشاور)", o:[
     {v:"empty", en:"Leave empty", ar:"فاضية"},
+    {v:"s3", en:"3 floating shelves beside the box", ar:"٣ رفوف معلقة جنب التغليف"},
+    {v:"s2", en:"2 floating shelves beside the box", ar:"رفين معلقين جنب التغليف"},
     {v:"lthree", en:"3 corner shelves", ar:"٣ رفوف زاوية"},
     {v:"lpair", en:"2 corner shelves, level with toilet shelves", ar:"رفين زاوية بمستوى رفوف الكرسي"},
     {v:"ltwo", en:"2 corner shelves, low + middle", ar:"رفين زاوية: تحت + بالنص"},
@@ -183,6 +188,7 @@ const G = [
 const PRESETS = [
   {en:"Instagram look", ar:"مثل الإنستغرام", c:"fulltop-empty-fullcab-white-mix"},
   {en:"Corner shelves", ar:"رفوف الزاوية", c:"fulltop2-lthree-smallcab-white-mix"},
+  {en:"Toilet-side box + shelves", ar:"تغليف جانبي + رفوف", c:"sidetop2-s3-fullcab-white-mix"},
   {en:"Storage wall", ar:"تخزين", c:"fullplain-box-smallcab-grey-mix"},
   {en:"Hotel", ar:"فندقي", c:"fulltop-box-smallcab-white-mix"},
   {en:"Ledge, minimal", ar:"رف وبسيط", c:"half-empty-wallhung-na-day"},
@@ -203,6 +209,14 @@ function describe(s, lang){
   return parts.join(lang === "ar" ? "، " : " · ");
 }
 const needsFull = v => v === "box" || v[0] === "l";
+const isSide = b => b.startsWith("side"), SC = ["s2","s3"];
+// toilet-side-only box-out always comes with the floating shelves beside it
+function fix(k){
+  const sd = isSide(S.back), ss = SC.includes(S.corner);
+  if (k === "corner" && ss && !sd) S.back = "sidetop2";
+  else if (sd && !ss) S.corner = "s3";
+  else if (!sd && ss) S.corner = "empty";
+}
 function valid(s){ return !(s.back === "half" && needsFull(s.corner)); }
 
 function buildControls(){
@@ -214,13 +228,13 @@ function buildControls(){
       const b = document.createElement("button");
       b.dataset.k = g.k; b.dataset.v = o.v;
       b.innerHTML = `<span>${o.sw ? `<i class="sw" style="background:${o.sw}"></i>` : ""}${o.en}</span><span class="ar">${o.ar}</span>`;
-      b.onclick = () => { S[g.k] = o.v; if (!valid(S)) S.corner = "empty"; render(); };
+      b.onclick = () => { S[g.k] = o.v; fix(g.k); if (!valid(S)) S.corner = "empty"; render(); };
       d.querySelector(".chips").appendChild(b);
     });
     box.appendChild(d);
   });
   const n = document.createElement("div"); n.className = "note";
-  n.innerHTML = `Half-height wall can't take the tall shelf beside the toilet. Shelves cut into a wall must be checked on site for pipes and wires. Ceiling height assumed 300 cm.<br><span class="ar">رف طولي جنب الكرسي ما يصير مع التغليف لنص الجدار. الرفوف داخل الجدار لازم نتأكد من التمديدات بالموقع.</span>`;
+  n.innerHTML = `Half-height wall can't take the tall shelf beside the toilet. Shelves cut into a wall must be checked on site for pipes and wires. Ceiling height assumed 300 cm. "Toilet side only" always has floating shelves beside it.<br><span class="ar">رف طولي جنب الكرسي ما يصير مع التغليف لنص الجدار. الرفوف داخل الجدار لازم نتأكد من التمديدات بالموقع. "تغليف جهة الكرسي فقط" دايماً معاه رفوف معلقة جنبه.</span>`;
   box.appendChild(n);
   PRESETS.forEach(p => {
     const b = document.createElement("button"); b.dataset.c = p.c;
@@ -238,7 +252,8 @@ function setImg(img, fig, src){
 function render(){
   document.querySelectorAll(".chips button").forEach(b => {
     b.setAttribute("aria-pressed", S[b.dataset.k] === b.dataset.v);
-    b.disabled = (b.dataset.k === "finish" && !closed(S.sink)) || (b.dataset.k === "corner" && needsFull(b.dataset.v) && S.back === "half");
+    b.disabled = (b.dataset.k === "finish" && !closed(S.sink)) || (b.dataset.k === "corner" && needsFull(b.dataset.v) && S.back === "half")
+      || (isSide(S.back) && b.dataset.k === "corner" && !SC.includes(b.dataset.v));
   });
   const c = code(S);
   document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
